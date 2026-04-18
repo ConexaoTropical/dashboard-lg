@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard LG Construções - Acompanhamento da Obra</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --primary-dark: #0c2340;
+            --accent: #f59e0b;
+            --accent-light: #fbbf24;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f97316;
+            --neutral-50: #f9fafb;
+            --neutral-100: #f3f4f6;
+            --neutral-200: #e5e7eb;
+            --neutral-300: #d1d5db;
+            --neutral-600: #4b5563;
+            --neutral-700: #374151;
+            --neutral-800: #1f2937;
+            --neutral-900: #111827;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+            --radius: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, var(--neutral-50) 0%, var(--neutral-100) 100%);
+            color: var(--neutral-800);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* ============ LAYOUT PRINCIPAL ============ */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============ HEADER ============ */
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            color: white;
+            padding: 40px 30px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            transform: translate(100px, -100px);
+            pointer-events: none;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            margin-bottom: 25px;
+            font-weight: 300;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* ============ STATUS ============ */
+        .status-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* ============ KPI CARDS ============ */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--neutral-200);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .kpi-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+
+        .kpi-label {
+            font-size: 0.85rem;
+            color: var(--neutral-600);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        .kpi-value.currency::before {
+            content: 'R$ ';
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .kpi-subtitle {
+            font-size: 0.8rem;
+            color: var(--neutral-500);
+            margin-top: 8px;
+        }
+
+        .kpi-trend {
+            display: inline-block;
+            padding: 4px 8px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        /* ============ FILTROS ============ */
+        .filters-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--neutral-200);
+        }
+
+        .filters-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--neutral-900);
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--neutral-700);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 10px 12px;
+            border: 1px solid var(--neutral-300);
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            transition: var(--transition);
+            background: white;
+            color: var(--neutral-800);
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* ============ GRÁFICOS ============ */
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--neutral-200);
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--neutral-900);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--primary-light);
+            border-radius: 2px;
+        }
+
+        /* ============ DONUT CHART ============ */
+        .donut-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+        }
+
+        .donut-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.08));
+        }
+
+        .donut-legend {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .donut-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .donut-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .donut-label {
+            flex: 1;
+            color: var(--neutral-700);
+        }
+
+        .donut-value {
+            font-weight: 700;
+            color: var(--neutral-900);
+        }
+
+        /* ============ BAR CHART ============ */
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .bar-item {
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .bar-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--neutral-700);
+            margin-bottom: 4px;
+        }
+
+        .bar-container {
+            width: 100%;
+            height: 24px;
+            background: var(--neutral-100);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-light), var(--primary));
+            border-radius: 4px;
+            transition: width 0.6s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: white;
+            min-width: 30px;
+        }
+
+        /* ============ LINHA TEMPORAL ============ */
+        .timeline-container {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            margin-top: 10px;
+        }
+
+        .timeline-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.08));
+        }
+
+        /* ============ TABELA ============ */
+        .table-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--neutral-200);
+            margin-bottom: 40px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .table-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+        }
+
+        .table-info {
+            font-size: 0.85rem;
+            color: var(--neutral-600);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius);
+            border: 1px solid var(--neutral-200);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        thead {
+            background: linear-gradient(90deg, var(--neutral-50), var(--neutral-100));
+            border-bottom: 2px solid var(--neutral-200);
+        }
+
+        th {
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--neutral-900);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            user-select: none;
+            transition: var(--transition);
+        }
+
+        th:hover {
+            background: var(--neutral-200);
+            color: var(--primary);
+        }
+
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--neutral-100);
+            color: var(--neutral-700);
+        }
+
+        tbody tr {
+            transition: var(--transition);
+        }
+
+        tbody tr:hover {
+            background: rgba(59, 130, 246, 0.02);
+        }
+
+        tbody tr:nth-child(even) {
+            background: rgba(0, 0, 0, 0.01);
+        }
+
+        .currency {
+            font-weight: 600;
+            color: var(--primary-light);
+        }
+
+        .date {
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        /* ============ STATUS BADGE ============ */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-primary {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-light);
+        }
+
+        .badge-accent {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--accent);
+        }
+
+        /* ============ ALERTA / ERRO ============ */
+        .alert {
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border-left: 4px solid var(--danger);
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border-left: 4px solid var(--success);
+        }
+
+        /* ============ LOADING ============ */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--neutral-600);
+        }
+
+        .spinner {
+            border: 3px solid var(--neutral-200);
+            border-top: 3px solid var(--primary-light);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ============ RESPONSIVIDADE ============ */
+        @media (max-width: 768px) {
+            .header {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-value {
+                font-size: 1.5rem;
+            }
+
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 12px 15px;
+            }
+
+            .status-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .header {
+                padding: 20px 15px;
+                margin-bottom: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .header-actions {
+                gap: 8px;
+            }
+
+            .btn {
+                padding: 10px 16px;
+                font-size: 0.85rem;
+            }
+
+            .kpi-card {
+                padding: 20px;
+            }
+
+            .chart-card {
+                padding: 20px;
+            }
+
+            .table-section {
+                padding: 15px;
+            }
+
+            .filters-section {
+                padding: 15px;
+            }
+        }
+
+        /* ============ TOOLTIP ============ */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            border-bottom: 1px dotted var(--primary-light);
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--neutral-800);
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: var(--radius);
+            position: absolute;
+            z-index: 1000;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.8rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* ============ UTILITÁRIOS ============ */
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .no-data {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--neutral-500);
+        }
+
+        .no-data-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ============ HEADER ============ -->
+        <div class="header">
+            <div class="header-content">
+                <h1>🏗️ LG CONSTRUÇÕES</h1>
+                <p>Dashboard de Acompanhamento da Obra</p>
+                
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="refreshData()" title="Recarrega os dados do Google Sheets">
+                        ↻ ATUALIZAR DADOS
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearData()" title="Limpa todos os dados carregados">
+                        🗑️ LIMPAR DADOS
+                    </button>
+                </div>
+
+                <div class="status-info">
+                    <div class="status-item">
+                        <div class="status-indicator"></div>
+                        <span>Sistema em tempo real</span>
+                    </div>
+                    <div class="status-item">
+                        <strong>Última atualização:</strong>
+                        <span id="lastUpdate">--:--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ ALERTAS ============ -->
+        <div id="alertContainer"></div>
+
+        <!-- ============ KPI CARDS ============ -->
+        <div id="loadingKPI" class="loading">
+            <div class="spinner"></div>
+            <p>Carregando dados...</p>
+        </div>
+
+        <div id="kpiSection" class="hidden">
+            <div class="kpi-grid" id="kpiGrid"></div>
+        </div>
+
+        <!-- ============ FILTROS ============ -->
+        <div id="filtersSection" class="hidden filters-section">
+            <div class="filters-title">🔍 FILTROS</div>
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label for="filterFornecedor">Fornecedor</label>
+                    <select id="filterFornecedor" onchange="applyFilters()">
+                        <option value="">Todos os fornecedores</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filterPagante">Pagante</label>
+                    <select id="filterPagante" onchange="applyFilters()">
+                        <option value="">Ambos</option>
+                        <option value="Luiz">Luiz</option>
+                        <option value="Felipe">Felipe</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filterDataInicio">Data de Início</label>
+                    <input type="date" id="filterDataInicio" onchange="applyFilters()">
+                </div>
+                <div class="filter-group">
+                    <label for="filterDataFim">Data de Fim</label>
+                    <input type="date" id="filterDataFim" onchange="applyFilters()">
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ GRÁFICOS ============ -->
+        <div id="chartsSection" class="hidden charts-section">
+            <div class="chart-card">
+                <div class="chart-title">Distribuição por Fornecedor</div>
+                <div class="donut-container">
+                    <svg class="donut-svg" id="donutChart" viewBox="0 0 200 200"></svg>
+                </div>
+                <div class="donut-legend" id="donutLegend"></div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">Top Fornecedores</div>
+                <div class="bar-chart" id="barChart"></div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">Evolução de Gastos</div>
+                <div class="timeline-container">
+                    <svg class="timeline-svg" id="timelineChart" viewBox="0 0 600 250"></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ TABELA ============ -->
+        <div id="tableSection" class="hidden table-section">
+            <div class="table-header">
+                <div>
+                    <div class="table-title">📋 Transações Detalhadas</div>
+                    <div class="table-info" id="tableInfo"></div>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable(0)">📅 Data</th>
+                            <th onclick="sortTable(1)">🏢 Fornecedor</th>
+                            <th onclick="sortTable(2)">💰 Montante</th>
+                            <th onclick="sortTable(3)">👤 Pagante</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ============ CONFIG CSV ============ -->
+        <div style="padding: 40px 20px; text-align: center; color: var(--neutral-600); margin-top: 60px; border-top: 1px solid var(--neutral-200);">
+            <p style="font-size: 0.9rem; margin-bottom: 10px;">
+                <strong>URL do CSV (Publicar na Web do Google Sheets):</strong>
+            </p>
+            <input 
+                type="text" 
+                id="csvUrl" 
+                style="width: 100%; max-width: 600px; padding: 10px; border: 1px solid var(--neutral-300); border-radius: var(--radius); font-family: monospace; font-size: 0.85rem;"
+                value="https://docs.google.com/spreadsheets/d/e/2PACX-1vRc3JYWM3JvzhpbVIKhIlCc2nrF2fuu0LM4FJ3IFm_WCFgZCxLecYfm5unFVc0lyxx_65jgomSfHzI0/pub?gid=654899267&single=true&output=csv"
+            >
+            <p style="font-size: 0.8rem; margin-top: 10px; opacity: 0.7;">
+                Clique em "ATUALIZAR DADOS" após alterar a URL
+            </p>
+            
+            <div style="margin-top: 20px; padding: 15px; background: var(--neutral-100); border-radius: var(--radius); border-left: 4px solid var(--primary-light);">
+                <p style="font-size: 0.85rem; margin-bottom: 10px; font-weight: 600;">
+                    🔧 TESTE DE CONEXÃO
+                </p>
+                <button 
+                    style="padding: 8px 16px; background: var(--primary-light); color: white; border: none; border-radius: var(--radius); cursor: pointer; font-size: 0.85rem; font-weight: 600;"
+                    onclick="testConnection()"
+                >
+                    🧪 TESTAR CONEXÃO
+                </button>
+                <div id="testResult" style="margin-top: 10px; font-size: 0.8rem; text-align: left; display: none;">
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; padding: 15px; background: rgba(59, 130, 246, 0.05); border-radius: var(--radius);">
+                <p style="font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; color: var(--primary);">
+                    ℹ️ COMO GERAR O LINK DE PUBLICAÇÃO:
+                </p>
+                <ol style="font-size: 0.75rem; text-align: left; display: inline-block; color: var(--neutral-700);">
+                    <li>Abra a planilha no Google Sheets</li>
+                    <li>Clique em <strong>"Arquivo"</strong> → <strong>"Compartilhar"</strong></li>
+                    <li>Selecione <strong>"Publicar na web"</strong></li>
+                    <li>Em "Publicar" escolha: <strong>"Planilha inteira"</strong></li>
+                    <li>Em "Como" escolha: <strong>"CSV"</strong></li>
+                    <li>Clique <strong>"Publicar"</strong></li>
+                    <li>Copie o link gerado</li>
+                    <li>Cole no campo acima e clique <strong>"ATUALIZAR DADOS"</strong></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ JAVASCRIPT ============ -->
+    <script>
+        // ============ CONFIGURAÇÃO GLOBAL ============
+        let allData = [];
+        let filteredData = [];
+        let originalData = [];
+        let currentSort = { column: 0, ascending: true };
+
+        const colors = [
+            '#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6',
+            '#ec4899', '#14b8a6', '#f97316', '#06b6d4', '#6366f1'
+        ];
+
+        // ============ INICIALIZAÇÃO ============
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+        });
+
+        // ============ CARREGAR CSV ============
+        async function loadData() {
+            const csvUrl = document.getElementById('csvUrl').value;
+            const kpiSection = document.getElementById('loadingKPI');
+            const alertContainer = document.getElementById('alertContainer');
+
+            alertContainer.innerHTML = '';
+            kpiSection.classList.remove('hidden');
+
+            try {
+                // Construir URL com cache-busting agressivo
+                const urlComCache = csvUrl.includes('?') 
+                    ? csvUrl + '&t=' + Date.now()
+                    : csvUrl + '?t=' + Date.now();
+
+                console.log('🔄 Tentando carregar CSV de:', urlComCache);
+
+                // Tentar com fetch direto primeiro (CORS)
+                const PROXY = "https://corsproxy.io/?";
+
+let response = await fetch(PROXY + encodeURIComponent(urlComCache), {
+    method: 'GET',
+    headers: {
+        'Accept': 'text/plain'
+    }
+});
+
+                if (!response.ok) {
+                    console.error('❌ Fetch falhou com status:', response.status);
+                    throw new Error(`Status ${response.status}: ${response.statusText}`);
+                }
+
+                const csv = await response.text();
+
+                if (!csv || csv.trim().length === 0) {
+                    throw new Error('CSV vazio ou inválido');
+                }
+
+                if (csv.includes('<!DOCTYPE') || csv.includes('<html')) {
+                    throw new Error('Resposta é HTML, não CSV. Verifique a URL e permissões de compartilhamento.');
+                }
+
+                console.log('✅ CSV carregado com sucesso. Primeiras 100 caracteres:', csv.substring(0, 100));
+
+                parseCSV(csv);
+                updateDashboard();
+                showAlert('✓ Dados carregados com sucesso! (' + filteredData.length + ' transações)', 'success');
+                updateLastUpdate();
+                
+            } catch (error) {
+                console.error('❌ Erro ao carregar:', error);
+                
+                // Mensagem de erro detalhada
+                let errorMsg = error.message;
+                
+                if (errorMsg.includes('Failed to fetch')) {
+                    errorMsg = 'CORS bloqueado. Verifique se a planilha está publicada como "Qualquer pessoa com o link"';
+                } else if (errorMsg.includes('HTML')) {
+                    errorMsg = 'URL incorreta ou planilha não está publicada. Compartilhe como CSV público.';
+                }
+                
+                showAlert('❌ Erro ao carregar: ' + errorMsg, 'error');
+                kpiSection.classList.add('hidden');
+                
+                // Mostrar opção de teste
+                suggestPublishingFix();
+            }
+        }
+
+        // ============ SUGERIR CORREÇÃO ============
+        function suggestPublishingFix() {
+            const alertContainer = document.getElementById('alertContainer');
+            const fixDiv = document.createElement('div');
+            fixDiv.className = 'alert alert-error';
+            fixDiv.style.marginTop = '20px';
+            fixDiv.innerHTML = `
+                <div class="alert-icon">⚠️</div>
+                <div class="alert-content">
+                    <div class="alert-title">Como Publicar a Planilha</div>
+                    <div style="font-size: 0.9rem; line-height: 1.6;">
+                        1. Abra a planilha no Google Sheets<br>
+                        2. Clique em <strong>"Compartilhar"</strong> (canto superior direito)<br>
+                        3. Selecione <strong>"Publicar na web"</strong><br>
+                        4. Escolha: <strong>"Planilha inteira" → "CSV"</strong><br>
+                        5. Copie o link gerado<br>
+                        6. Cole no campo azul abaixo<br>
+                        7. Clique em "ATUALIZAR DADOS"
+                    </div>
+                </div>
+            `;
+            alertContainer.appendChild(fixDiv);
+        }
+
+        // ============ PARSE CSV COM INTELIGÊNCIA ============
+        function parseCSV(csv) {
+            const lines = csv.trim().split('\n').filter(line => line.trim());
+            
+            if (lines.length < 2) {
+                throw new Error('CSV vazio ou com menos de 2 linhas (header + dados)');
+            }
+
+            // Detectar delimitador
+            const delimiter = detectDelimiter(lines[0]);
+            console.log('🔍 Delimitador detectado:', delimiter === ';' ? 'ponto-e-vírgula' : 'vírgula');
+            
+            // Parse header
+            const rawHeaders = lines[0].split(delimiter);
+            const headers = rawHeaders.map(h => normalizeHeader(h));
+            
+            console.log('📋 Headers normalizados:', headers);
+            
+            // Validar colunas obrigatórias
+            const requiredColumns = ['data', 'fornecedor', 'montante', 'pagante'];
+            const foundColumns = headers.filter(h => requiredColumns.includes(h));
+            const missingColumns = requiredColumns.filter(col => !headers.includes(col));
+            
+            if (missingColumns.length > 0) {
+                console.error('❌ Colunas obrigatórias não encontradas:', missingColumns);
+                console.log('📌 Colunas disponíveis:', headers);
+                throw new Error(`Colunas faltando: ${missingColumns.join(', ')}. Disponíveis: ${headers.join(', ')}`);
+            }
+
+            // Parse rows
+            allData = [];
+            let processadas = 0;
+            let rejeitadas = 0;
+
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+
+                const values = line.split(delimiter);
+                
+                // Verificar se tem o número correto de colunas
+                if (values.length !== headers.length) {
+                    console.warn(`⚠️ Linha ${i} tem ${values.length} colunas, esperado ${headers.length}`);
+                    rejeitadas++;
+                    continue;
+                }
+
+                const row = {};
+                headers.forEach((header, idx) => {
+                    row[header] = values[idx].trim();
+                });
+
+                try {
+                    // Validar e converter dados
+                    const data = {
+                        data: parseDate(row.data),
+                        fornecedor: row.fornecedor.trim(),
+                        montante: parseFloat(row.montante.replace(/[^\d.,]/g, '').replace(',', '.')),
+                        pagante: row.pagante.trim()
+                    };
+
+                    // Validar cada campo
+                    if (!data.data) {
+                        console.warn(`⚠️ Linha ${i}: Data inválida "${row.data}"`);
+                        rejeitadas++;
+                        continue;
+                    }
+                    if (!data.fornecedor) {
+                        console.warn(`⚠️ Linha ${i}: Fornecedor vazio`);
+                        rejeitadas++;
+                        continue;
+                    }
+                    if (isNaN(data.montante) || data.montante <= 0) {
+                        console.warn(`⚠️ Linha ${i}: Montante inválido "${row.montante}"`);
+                        rejeitadas++;
+                        continue;
+                    }
+                    if (!data.pagante) {
+                        console.warn(`⚠️ Linha ${i}: Pagante vazio`);
+                        rejeitadas++;
+                        continue;
+                    }
+
+                    allData.push(data);
+                    processadas++;
+
+                } catch (e) {
+                    console.warn(`⚠️ Erro ao processar linha ${i}:`, e.message);
+                    rejeitadas++;
+                }
+            }
+
+            console.log(`📊 Resultado: ${processadas} linhas processadas, ${rejeitadas} rejeitadas`);
+
+            if (allData.length === 0) {
+                throw new Error(`Nenhuma linha de dados válida encontrada (${rejeitadas} linhas rejeitadas)`);
+            }
+
+            originalData = JSON.parse(JSON.stringify(allData));
+            filteredData = JSON.parse(JSON.stringify(allData));
+        }
+
+        // Detectar delimitador
+        function detectDelimiter(line) {
+            const commaCount = (line.match(/,/g) || []).length;
+            const semicolonCount = (line.match(/;/g) || []).length;
+            return semicolonCount > commaCount ? ';' : ',';
+        }
+
+        // Normalizar header
+        function normalizeHeader(header) {
+            return header
+                .toLowerCase()
+                .trim()
+                .replace(/[\s_]/g, '')
+                .replace(/ã/g, 'a')
+                .replace(/á/g, 'a')
+                .replace(/â/g, 'a')
+                .replace(/é/g, 'e')
+                .replace(/ê/g, 'e')
+                .replace(/í/g, 'i')
+                .replace(/ó/g, 'o')
+                .replace(/ô/g, 'o')
+                .replace(/ú/g, 'u')
+                .replace(/ç/g, 'c');
+        }
+
+        // Parse date
+        function parseDate(dateStr) {
+            const formats = [
+                /(\d{2})\/(\d{2})\/(\d{4})/,    // DD/MM/YYYY
+                /(\d{4})-(\d{2})-(\d{2})/,      // YYYY-MM-DD
+                /(\d{2})-(\d{2})-(\d{4})/       // DD-MM-YYYY
+            ];
+
+            for (let format of formats) {
+                const match = dateStr.match(format);
+                if (match) {
+                    let day, month, year;
+                    if (format.toString().includes('\\d{4})-')) {
+                        [, year, month, day] = match;
+                    } else if (format.toString().includes('\\d{4})')) {
+                        [, day, month, year] = match;
+                    }
+                    const date = new Date(year, month - 1, day);
+                    return date instanceof Date && !isNaN(date) ? date : null;
+                }
+            }
+            return null;
+        }
+
+        // ============ ATUALIZAR DASHBOARD ============
+        function updateDashboard() {
+            renderKPIs();
+            renderCharts();
+            renderTable();
+            populateFilters();
+            
+            document.getElementById('loadingKPI').classList.add('hidden');
+            document.getElementById('kpiSection').classList.remove('hidden');
+            document.getElementById('chartsSection').classList.remove('hidden');
+            document.getElementById('tableSection').classList.remove('hidden');
+            document.getElementById('filtersSection').classList.remove('hidden');
+        }
+
+        // ============ RENDER KPIs ============
+        function renderKPIs() {
+            const totalInvestido = filteredData.reduce((sum, row) => sum + row.montante, 0);
+            const totalTransacoes = filteredData.length;
+            
+            // Top fornecedor
+            const fornecedores = {};
+            filteredData.forEach(row => {
+                fornecedores[row.fornecedor] = (fornecedores[row.fornecedor] || 0) + row.montante;
+            });
+            const topFornecedor = Object.entries(fornecedores).sort((a, b) => b[1] - a[1])[0];
+            
+            // Participação por pagante
+            const pagantes = {};
+            filteredData.forEach(row => {
+                pagantes[row.pagante] = (pagantes[row.pagante] || 0) + row.montante;
+            });
+
+            const kpiGrid = document.getElementById('kpiGrid');
+            kpiGrid.innerHTML = `
+                <div class="kpi-card fade-in">
+                    <div class="kpi-icon">💰</div>
+                    <div class="kpi-label">Total Investido</div>
+                    <div class="kpi-value currency" data-value="${totalInvestido}">0</div>
+                    <div class="kpi-subtitle">${filteredData.length} transações</div>
+                    <div class="kpi-trend">↑ Período ativo</div>
+                </div>
+
+                <div class="kpi-card fade-in" style="animation-delay: 0.1s">
+                    <div class="kpi-icon">📊</div>
+                    <div class="kpi-label">Transações</div>
+                    <div class="kpi-value" data-value="${totalTransacoes}">0</div>
+                    <div class="kpi-subtitle">Registros na obra</div>
+                </div>
+
+                <div class="kpi-card fade-in" style="animation-delay: 0.2s">
+                    <div class="kpi-icon">🏢</div>
+                    <div class="kpi-label">Top Fornecedor</div>
+                    <div class="kpi-value" style="font-size: 1.3rem">${topFornecedor ? topFornecedor[0] : 'N/A'}</div>
+                    <div class="kpi-subtitle">R$ ${topFornecedor ? formatCurrency(topFornecedor[1]) : '0'}</div>
+                </div>
+
+                <div class="kpi-card fade-in" style="animation-delay: 0.3s">
+                    <div class="kpi-icon">👥</div>
+                    <div class="kpi-label">Distribuição</div>
+                    <div class="kpi-value" style="font-size: 1.3rem">L: ${formatCurrency(pagantes['Luiz'] || 0)}</div>
+                    <div class="kpi-subtitle">F: ${formatCurrency(pagantes['Felipe'] || 0)}</div>
+                </div>
+            `;
+
+            // Animar números
+            animateCounters();
+        }
+
+        // Animar contadores
+        function animateCounters() {
+            document.querySelectorAll('.kpi-value[data-value]').forEach(el => {
+                const target = parseFloat(el.dataset.value);
+                const isCurrency = el.classList.contains('currency');
+                const duration = 1000;
+                const start = Date.now();
+
+                function update() {
+                    const elapsed = Date.now() - start;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const current = target * progress;
+                    
+                    if (isCurrency) {
+                        el.textContent = formatCurrency(current);
+                    } else {
+                        el.textContent = Math.floor(current);
+                    }
+
+                    if (progress < 1) requestAnimationFrame(update);
+                }
+                update();
+            });
+        }
+
+        // ============ RENDER GRÁFICOS ============
+        function renderCharts() {
+            renderDonutChart();
+            renderBarChart();
+            renderTimelineChart();
+        }
+
+        // Donut Chart
+        function renderDonutChart() {
+            const fornecedores = {};
+            filteredData.forEach(row => {
+                fornecedores[row.fornecedor] = (fornecedores[row.fornecedor] || 0) + row.montante;
+            });
+
+            const entries = Object.entries(fornecedores).sort((a, b) => b[1] - a[1]);
+            const total = entries.reduce((sum, [, val]) => sum + val, 0);
+
+            const svg = document.getElementById('donutChart');
+            svg.innerHTML = '';
+
+            let currentAngle = -90;
+            const centerX = 100, centerY = 100, radius = 60;
+
+            entries.forEach((entry, idx) => {
+                const [fornecedor, value] = entry;
+                const percentage = value / total;
+                const sliceAngle = percentage * 360;
+
+                const startAngle = (currentAngle * Math.PI) / 180;
+                const endAngle = ((currentAngle + sliceAngle) * Math.PI) / 180;
+
+                const x1 = centerX + radius * Math.cos(startAngle);
+                const y1 = centerY + radius * Math.sin(startAngle);
+                const x2 = centerX + radius * Math.cos(endAngle);
+                const y2 = centerY + radius * Math.sin(endAngle);
+
+                const largeArc = sliceAngle > 180 ? 1 : 0;
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                const d = `M ${centerX} ${centerY} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+                path.setAttribute('d', d);
+                path.setAttribute('fill', colors[idx % colors.length]);
+                path.setAttribute('stroke', 'white');
+                path.setAttribute('stroke-width', '2');
+                path.setAttribute('opacity', '0.85');
+                path.style.transition = 'opacity 0.3s';
+                path.style.cursor = 'pointer';
+                path.addEventListener('mouseenter', () => path.setAttribute('opacity', '1'));
+                path.addEventListener('mouseleave', () => path.setAttribute('opacity', '0.85'));
+
+                svg.appendChild(path);
+                currentAngle += sliceAngle;
+            });
+
+            // Legenda
+            const legend = document.getElementById('donutLegend');
+            legend.innerHTML = entries.map((entry, idx) => `
+                <div class="donut-item">
+                    <div class="donut-color" style="background: ${colors[idx % colors.length]}"></div>
+                    <div class="donut-label">${entry[0]}</div>
+                    <div class="donut-value">${(entry[1] / total * 100).toFixed(1)}%</div>
+                </div>
+            `).join('');
+        }
+
+        // Bar Chart
+        function renderBarChart() {
+            const fornecedores = {};
+            filteredData.forEach(row => {
+                fornecedores[row.fornecedor] = (fornecedores[row.fornecedor] || 0) + row.montante;
+            });
+
+            const entries = Object.entries(fornecedores)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 8);
+
+            const maxValue = Math.max(...entries.map(e => e[1]));
+
+            const barChart = document.getElementById('barChart');
+            barChart.innerHTML = entries.map((entry, idx) => {
+                const percentage = (entry[1] / maxValue) * 100;
+                return `
+                    <div class="bar-item" style="animation-delay: ${idx * 0.05}s">
+                        <div class="bar-label">${entry[0]}</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: ${percentage}%; background: linear-gradient(90deg, ${colors[idx % colors.length]}, ${adjustColor(colors[idx % colors.length], 20)})">
+                                R$ ${formatCurrency(entry[1])}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Timeline Chart
+        function renderTimelineChart() {
+            // Agrupar por data
+            const byDate = {};
+            filteredData.forEach(row => {
+                const dateStr = row.data.toLocaleDateString('pt-BR');
+                byDate[dateStr] = (byDate[dateStr] || 0) + row.montante;
+            });
+
+            const dates = Object.keys(byDate).sort();
+            if (dates.length === 0) return;
+
+            // Calcular coordenadas
+            const svg = document.getElementById('timelineChart');
+            svg.innerHTML = '';
+
+            const padding = 40;
+            const graphWidth = 600 - padding * 2;
+            const graphHeight = 250 - padding * 2;
+
+            const values = dates.map(d => byDate[d]);
+            const maxValue = Math.max(...values);
+            const minValue = 0;
+
+            // Desenhar grid
+            for (let i = 0; i <= 4; i++) {
+                const y = padding + (graphHeight / 4) * i;
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', padding);
+                line.setAttribute('y1', y);
+                line.setAttribute('x2', 600 - padding);
+                line.setAttribute('y2', y);
+                line.setAttribute('stroke', '#e5e7eb');
+                line.setAttribute('stroke-width', '1');
+                line.setAttribute('stroke-dasharray', '5,5');
+                svg.appendChild(line);
+            }
+
+            // Desenhar linha
+            let pathD = '';
+            dates.forEach((date, idx) => {
+                const x = padding + (graphWidth / (dates.length - 1 || 1)) * idx;
+                const y = padding + graphHeight - ((values[idx] - minValue) / (maxValue - minValue)) * graphHeight;
+                pathD += `${idx === 0 ? 'M' : 'L'} ${x} ${y} `;
+            });
+
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', pathD);
+            path.setAttribute('fill', 'none');
+            path.setAttribute('stroke', colors[0]);
+            path.setAttribute('stroke-width', '3');
+            path.setAttribute('stroke-linecap', 'round');
+            path.setAttribute('stroke-linejoin', 'round');
+            svg.appendChild(path);
+
+            // Pontos
+            dates.forEach((date, idx) => {
+                const x = padding + (graphWidth / (dates.length - 1 || 1)) * idx;
+                const y = padding + graphHeight - ((values[idx] - minValue) / (maxValue - minValue)) * graphHeight;
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', x);
+                circle.setAttribute('cy', y);
+                circle.setAttribute('r', '5');
+                circle.setAttribute('fill', colors[0]);
+                circle.style.cursor = 'pointer';
+                circle.setAttribute('data-date', date);
+                circle.setAttribute('data-value', values[idx]);
+
+                const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                title.textContent = `${date}: R$ ${formatCurrency(values[idx])}`;
+                circle.appendChild(title);
+
+                svg.appendChild(circle);
+            });
+        }
+
+        // ============ RENDER TABELA ============
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            const tableInfo = document.getElementById('tableInfo');
+
+            tableInfo.innerHTML = `${filteredData.length} de ${originalData.length} transações`;
+
+            tbody.innerHTML = filteredData.map(row => `
+                <tr>
+                    <td class="date">${row.data.toLocaleDateString('pt-BR')}</td>
+                    <td><span class="badge badge-primary">${row.fornecedor}</span></td>
+                    <td class="currency">R$ ${formatCurrency(row.montante)}</td>
+                    <td><span class="badge badge-accent">${row.pagante}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // ============ FILTROS ============
+        function populateFilters() {
+            const fornecedores = [...new Set(originalData.map(d => d.fornecedor))].sort();
+            const selectFornecedor = document.getElementById('filterFornecedor');
+            selectFornecedor.innerHTML = '<option value="">Todos os fornecedores</option>' + 
+                fornecedores.map(f => `<option value="${f}">${f}</option>`).join('');
+        }
+
+        function applyFilters() {
+            const fornecedor = document.getElementById('filterFornecedor').value;
+            const pagante = document.getElementById('filterPagante').value;
+            const dataInicio = document.getElementById('filterDataInicio').value;
+            const dataFim = document.getElementById('filterDataFim').value;
+
+            filteredData = originalData.filter(row => {
+                if (fornecedor && row.fornecedor !== fornecedor) return false;
+                if (pagante && row.pagante !== pagante) return false;
+                if (dataInicio && row.data < new Date(dataInicio)) return false;
+                if (dataFim && row.data > new Date(dataFim)) return false;
+                return true;
+            });
+
+            updateDashboard();
+        }
+
+        // ============ ORDENAÇÃO TABELA ============
+        function sortTable(columnIndex) {
+            const columns = ['data', 'fornecedor', 'montante', 'pagante'];
+            const column = columns[columnIndex];
+
+            if (currentSort.column === columnIndex) {
+                currentSort.ascending = !currentSort.ascending;
+            } else {
+                currentSort.column = columnIndex;
+                currentSort.ascending = true;
+            }
+
+            filteredData.sort((a, b) => {
+                let aVal = a[column];
+                let bVal = b[column];
+
+                if (typeof aVal === 'number') {
+                    return currentSort.ascending ? aVal - bVal : bVal - aVal;
+                } else {
+                    return currentSort.ascending 
+                        ? String(aVal).localeCompare(String(bVal))
+                        : String(bVal).localeCompare(String(aVal));
+                }
+            });
+
+            renderTable();
+        }
+
+        // ============ AÇÕES ============
+        function refreshData() {
+            loadData();
+        }
+
+        function clearData() {
+            if (confirm('Tem certeza que deseja limpar todos os dados?')) {
+                allData = [];
+                filteredData = [];
+                originalData = [];
+                document.getElementById('kpiSection').classList.add('hidden');
+                document.getElementById('chartsSection').classList.add('hidden');
+                document.getElementById('tableSection').classList.add('hidden');
+                document.getElementById('filtersSection').classList.add('hidden');
+                showAlert('✓ Dados limpos com sucesso', 'success');
+            }
+        }
+
+        function updateLastUpdate() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('lastUpdate').textContent = `${hours}:${minutes}`;
+        }
+
+        // ============ UTILITÁRIOS ============
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+        }
+
+        function adjustColor(color, percent) {
+            const num = parseInt(color.replace('#', ''), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) + amt;
+            const G = (num >> 8 & 0x00FF) + amt;
+            const B = (num & 0x0000FF) + amt;
+            return '#' + (0x1000000 + (R < 255 ? R : 255) * 0x10000 +
+                (G < 255 ? G : 255) * 0x100 +
+                (B < 255 ? B : 255))
+                .toString(16).slice(1);
+        }
+
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `
+                <div class="alert-icon">${type === 'error' ? '❌' : '✅'}</div>
+                <div class="alert-content">
+                    <div class="alert-title">${type === 'error' ? 'Erro' : 'Sucesso'}</div>
+                    <div>${message}</div>
+                </div>
+            `;
+            alertContainer.appendChild(alertDiv);
+
+            setTimeout(() => alertDiv.remove(), 5000);
+        }
+
+        // ============ TESTE DE CONEXÃO ============
+        async function testConnection() {
+            const csvUrl = document.getElementById('csvUrl').value;
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '⏳ Testando conexão...';
+
+            try {
+                console.log('🧪 Iniciando teste de conexão...');
+                console.log('URL:', csvUrl);
+
+                const urlComCache = csvUrl.includes('?') 
+                    ? csvUrl + '&t=' + Date.now()
+                    : csvUrl + '?t=' + Date.now();
+
+                const response = await fetch(urlComCache, {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'omit',
+                    headers: {
+                        'Accept': 'text/csv, text/plain, */*',
+                    }
+                });
+
+                console.log('Status:', response.status);
+                console.log('Content-Type:', response.headers.get('content-type'));
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const csv = await response.text();
+                const lines = csv.trim().split('\n');
+                const cols = lines[0].split(/[,;]/).length;
+
+                resultDiv.innerHTML = `
+                    <strong style="color: var(--success);">✅ CONEXÃO OK!</strong><br>
+                    📊 Linhas: ${lines.length - 1}<br>
+                    📋 Colunas: ${cols}<br>
+                    📝 Primeiros dados: ${lines[0].substring(0, 60)}...<br>
+                    <br><strong>✓ A URL está funcionando corretamente!</strong><br>
+                    Clique em "ATUALIZAR DADOS" para carregar no dashboard.
+                `;
+                resultDiv.style.color = 'var(--success)';
+
+            } catch (error) {
+                console.error('Erro no teste:', error);
+                
+                let suggestion = '';
+                if (error.message.includes('Failed to fetch') || error.message.includes('CORS')) {
+                    suggestion = '<br><br>💡 <strong>Possível solução:</strong> Verifique se a planilha está em "Publicar na web" → "CSV"';
+                } else if (error.message.includes('404')) {
+                    suggestion = '<br><br>💡 <strong>Possível solução:</strong> A URL pode estar incorreta. Regenere o link de publicação.';
+                }
+
+                resultDiv.innerHTML = `
+                    <strong style="color: var(--danger);">❌ ERRO NA CONEXÃO</strong><br>
+                    Erro: ${error.message}
+                    ${suggestion}
+                `;
+                resultDiv.style.color = 'var(--danger)';
+            }
+        }
+    </script>
+</body>
+</html>
+function doGet() {
+  const sheet = SpreadsheetApp.openById("1ZpCTAhSqW6KLNsyGGCTsO8rlq7x-hlCyJnANOIx4pvU");
+  const aba = sheet.getSheets()[0];
+  const data = aba.getDataRange().getValues();
+
+  return ContentService
+    .createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}
